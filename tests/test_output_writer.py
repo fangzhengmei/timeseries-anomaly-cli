@@ -172,3 +172,23 @@ class TestOutputWriter:
         if not anomalies.empty:
             directions = anomalies['value_anomaly_direction'].unique()
             assert 'POSITIVE' in directions or 'NEGATIVE' in directions
+    
+    def test_anomaly_direction_consistency(self, sample_results):
+        """Test that direction labels are consistent between annotate_results and get_anomalies_only."""
+        writer = OutputWriter()
+        
+        annotated = writer.annotate_results(sample_results)
+        anomalies_only = writer.get_anomalies_only(sample_results)
+        
+        annotated_anomalies = annotated[annotated['value_anomaly_label'] == 'ANOMALY']
+        annotated_directions = annotated_anomalies['value_anomaly_direction'].unique()
+        
+        if not anomalies_only.empty:
+            only_directions = anomalies_only['anomaly_direction'].unique()
+            
+            for dir in annotated_directions:
+                if dir:
+                    assert dir in ['POSITIVE', 'NEGATIVE']
+            
+            for dir in only_directions:
+                assert dir in ['POSITIVE', 'NEGATIVE']

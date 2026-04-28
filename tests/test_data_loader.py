@@ -149,3 +149,38 @@ class TestDataLoader:
         assert 'value1' in df.columns
         assert 'value2' in df.columns
         assert 'category' not in df.columns
+    
+    def test_load_with_missing_values(self, temp_csv_file):
+        """Test loading CSV with missing values."""
+        csv_content = """timestamp,value
+2024-01-01 00:00:00,10.0
+2024-01-01 01:00:00,
+2024-01-01 02:00:00,12.0
+2024-01-01 03:00:00,
+2024-01-01 04:00:00,14.0
+"""
+        csv_path = temp_csv_file(csv_content)
+        
+        loader = DataLoader()
+        df = loader.load(csv_path)
+        
+        assert 'value' in df.columns
+        assert len(df) == 5
+        assert df['value'].isna().sum() == 2
+    
+    def test_load_with_nan_missing_values(self, temp_csv_file):
+        """Test loading CSV with explicit NaN values."""
+        csv_content = """timestamp,value
+2024-01-01 00:00:00,10.0
+2024-01-01 01:00:00,NaN
+2024-01-01 02:00:00,12.0
+2024-01-01 03:00:00,
+2024-01-01 04:00:00,14.0
+"""
+        csv_path = temp_csv_file(csv_content)
+        
+        loader = DataLoader()
+        df = loader.load(csv_path)
+        
+        assert 'value' in df.columns
+        assert df['value'].isna().sum() >= 2

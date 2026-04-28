@@ -1,17 +1,6 @@
 import pandas as pd
 import numpy as np
-from typing import Optional, Dict, Any
-from dataclasses import dataclass
-
-
-@dataclass
-class AnomalyResult:
-    """Data class to hold anomaly detection results."""
-    is_anomaly: bool
-    z_score: float
-    window_mean: float
-    window_std: float
-    value: float
+from typing import Optional, Dict
 
 
 class SlidingWindowZScoreDetector:

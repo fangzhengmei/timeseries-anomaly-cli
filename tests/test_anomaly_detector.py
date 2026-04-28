@@ -2,10 +2,7 @@ import pytest
 import pandas as pd
 import numpy as np
 
-from timeseries_anomaly_cli.anomaly_detector import (
-    SlidingWindowZScoreDetector,
-    AnomalyResult
-)
+from timeseries_anomaly_cli.anomaly_detector import SlidingWindowZScoreDetector
 
 
 class TestSlidingWindowZScoreDetector:
@@ -85,15 +82,20 @@ class TestSlidingWindowZScoreDetector:
             detector.detect([1, 2, 3, 4, 5])
     
     def test_detect_with_known_outliers(self):
-        """Test detection of known outliers using a simple controlled scenario."""
-        data = pd.Series([10.0] * 50 + [100.0] + [10.0] * 50)
+        """Test detection of known outliers using a controlled scenario with center=True."""
+        data = pd.Series([10.0] * 10 + [100.0] + [10.0] * 10)
         
-        detector = SlidingWindowZScoreDetector(window_size=10, threshold=1.5, min_periods=5)
+        detector = SlidingWindowZScoreDetector(window_size=5, threshold=2.0, min_periods=3, center=True)
         result = detector.detect(data)
+        
+        assert 'is_anomaly' in result.columns
+        assert 'z_score' in result.columns
         
         z_scores = result['z_score'].dropna()
         assert len(z_scores) > 0
-        assert 'is_anomaly' in result.columns
+        
+        max_z = z_scores.abs().max()
+        assert max_z >= 2.0
     
     def test_detect_z_score_calculation(self):
         """Test Z-score calculation is correct."""
@@ -165,5 +167,33 @@ class TestSlidingWindowZScoreDetector:
         detector = SlidingWindowZScoreDetector(window_size=3, threshold=3.0, min_periods=3)
         result = detector.detect(data)
         
-        assert result['window_std'].isna().all() or (result['window_std'] == 0).any()
-        assert result['z_score'].isna().all() or result['z_score'].isna().any()
+        assert result['window_std'].isna().all()
+        assert result['z_score'].isna().all()
+        assert result['is_anomaly'].all() == False
+    
+    def test_missing_values_handling(self):
+        """Test handling of missing values in input data."""
+        data = pd.Series([10.0, 11.0, np.nan, 12.0, 10.0, 11.0, np.nan, 12.0, 10.0, 11.0])
+        
+        detector = SlidingWindowZScoreDetector(window_size=3, threshold=3.0, min_periods=2)
+        result = detector.detect(data)
+        
+        assert 'value' in result.columns
+        assert 'is_anomaly' in result.columns
+        assert 'z_score' in result.columns
+        
+        valid_indices = result['value'].notna()
+        if valid_indices.any():
+            valid_results = result[valid_indices]
+            assert len(valid_results) > 0
+    
+    def test_missing_values_in_sliding_window(self):
+        """Test that missing values in sliding window are handled correctly."""
+        data = pd.Series([10.0] * 10 + [np.nan] + [10.0] * 10)
+        data.iloc[5] = 100.0
+        
+        detector = SlidingWindowZScoreDetector(window_size=5, threshold=2.0, min_periods=3)
+        result = detector.detect(data)
+        
+        assert 'is_anomaly' in result.columns
+        assert not result.empty

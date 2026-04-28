@@ -103,8 +103,8 @@ class OutputWriter:
             anomalies['column'] = col_name
             anomalies['anomaly_direction'] = np.where(
                 anomalies['z_score'] > 0,
-                'POSITIVE_OUTLIER',
-                'NEGATIVE_OUTLIER'
+                'POSITIVE',
+                'NEGATIVE'
             )
             
             if not include_details:

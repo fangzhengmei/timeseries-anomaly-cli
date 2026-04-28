@@ -1,4 +1,5 @@
 import click
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -128,7 +129,7 @@ def detect(
         
     except Exception as e:
         click.echo(f"Error: {str(e)}", err=True)
-        raise click.Abort()
+        sys.exit(1)
 
 
 @main.command()
@@ -164,7 +165,7 @@ def info(input_file: str, timestamp_col: Optional[str], value_col: Optional[str]
         
     except Exception as e:
         click.echo(f"Error: {str(e)}", err=True)
-        raise click.Abort()
+        sys.exit(1)
 
 
 if __name__ == '__main__':

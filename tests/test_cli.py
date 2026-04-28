@@ -124,11 +124,10 @@ class TestCLI:
         assert 'column_summaries' in content
     
     def test_detect_command_file_not_found(self, runner):
-        """Test detect command with non-existent file."""
+        """Test detect command with non-existent file (click parameter validation)."""
         result = runner.invoke(detect, ['non_existent_file_12345.csv'])
         
-        assert result.exit_code != 0
-        assert 'Error' in result.output or result.exception is not None
+        assert result.exit_code == 2
     
     def test_detect_command_center_option(self, runner, sample_csv_path):
         """Test detect command with center option."""
@@ -165,10 +164,10 @@ class TestCLI:
         assert result.exit_code == 0
     
     def test_info_command_file_not_found(self, runner):
-        """Test info command with non-existent file."""
+        """Test info command with non-existent file (click parameter validation)."""
         result = runner.invoke(info, ['non_existent_file_12345.csv'])
         
-        assert result.exit_code != 0
+        assert result.exit_code == 2
     
     def test_detect_command_help(self, runner):
         """Test detect command help."""
@@ -186,3 +185,23 @@ class TestCLI:
         
         assert result.exit_code == 0
         assert 'Display information about the input data file' in result.output
+    
+    def test_detect_command_invalid_value_col(self, runner, sample_csv_path):
+        """Test detect command with invalid value column (tests our error handling)."""
+        result = runner.invoke(detect, [
+            str(sample_csv_path),
+            '--value-col', 'non_existent_column'
+        ])
+        
+        assert result.exit_code == 1
+        assert 'Error' in result.output
+    
+    def test_info_command_invalid_timestamp_col(self, runner, sample_csv_path):
+        """Test info command with invalid timestamp column (tests our error handling)."""
+        result = runner.invoke(info, [
+            str(sample_csv_path),
+            '--timestamp-col', 'non_existent_column'
+        ])
+        
+        assert result.exit_code == 1
+        assert 'Error' in result.output
