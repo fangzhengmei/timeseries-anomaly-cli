@@ -153,6 +153,24 @@ class TestCLI:
         assert result.exit_code == 0
         assert output_path.exists()
     
+    def test_detect_command_precision_zero(self, runner, sample_csv_path):
+        """Test detect command with precision=0 is valid."""
+        result = runner.invoke(detect, [
+            str(sample_csv_path),
+            '--precision', '0'
+        ])
+        
+        assert result.exit_code == 0
+    
+    def test_detect_command_precision_negative(self, runner, sample_csv_path):
+        """Test detect command with negative precision (click parameter validation)."""
+        result = runner.invoke(detect, [
+            str(sample_csv_path),
+            '--precision', '-1'
+        ])
+        
+        assert result.exit_code == 2
+    
     def test_detect_command_min_periods(self, runner, sample_csv_path):
         """Test detect command with min-periods option."""
         result = runner.invoke(detect, [

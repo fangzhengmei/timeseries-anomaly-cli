@@ -60,6 +60,19 @@ class TestOutputWriter:
         assert writer.include_statistics is False
         assert writer.precision == 2
     
+    def test_init_invalid_precision_negative(self):
+        """Test initialization with negative precision raises error."""
+        with pytest.raises(ValueError, match="precision must be non-negative"):
+            OutputWriter(precision=-1)
+        
+        with pytest.raises(ValueError, match="precision must be non-negative"):
+            OutputWriter(precision=-5)
+    
+    def test_init_valid_precision_zero(self):
+        """Test that precision=0 is valid."""
+        writer = OutputWriter(precision=0)
+        assert writer.precision == 0
+    
     def test_annotate_results(self, sample_results):
         """Test annotate_results method."""
         writer = OutputWriter()

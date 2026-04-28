@@ -54,6 +54,9 @@ class SummaryReport:
             threshold: Z-score threshold used for anomaly detection.
             precision: Number of decimal places for floating point numbers.
         """
+        if precision < 0:
+            raise ValueError("precision must be non-negative")
+        
         self.window_size = window_size
         self.threshold = threshold
         self.precision = precision

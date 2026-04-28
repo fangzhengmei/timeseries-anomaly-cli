@@ -46,6 +46,19 @@ class TestSummaryReport:
         assert reporter.threshold == 3.0
         assert reporter.precision == 4
     
+    def test_init_invalid_precision_negative(self):
+        """Test initialization with negative precision raises error."""
+        with pytest.raises(ValueError, match="precision must be non-negative"):
+            SummaryReport(window_size=20, threshold=3.0, precision=-1)
+        
+        with pytest.raises(ValueError, match="precision must be non-negative"):
+            SummaryReport(window_size=20, threshold=3.0, precision=-10)
+    
+    def test_init_valid_precision_zero(self):
+        """Test that precision=0 is valid."""
+        reporter = SummaryReport(window_size=20, threshold=3.0, precision=0)
+        assert reporter.precision == 0
+    
     def test_generate_column_summary(self, sample_results):
         """Test generate_column_summary method."""
         reporter = SummaryReport(window_size=5, threshold=2.0)

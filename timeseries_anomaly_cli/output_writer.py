@@ -22,6 +22,9 @@ class OutputWriter:
             include_statistics: Whether to include window statistics in output.
             precision: Number of decimal places for floating point numbers.
         """
+        if precision < 0:
+            raise ValueError("precision must be non-negative")
+        
         self.include_statistics = include_statistics
         self.precision = precision
     

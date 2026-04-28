@@ -40,7 +40,7 @@ def main():
               help='Output file path for summary report.')
 @click.option('--report-format', default='text', type=click.Choice(['text', 'json']),
               help='Format of the summary report. Default: text')
-@click.option('--precision', default=4, type=int,
+@click.option('--precision', default=4, type=click.IntRange(min=0),
               help='Decimal precision for output. Default: 4')
 @click.option('--verbose', '-V', is_flag=True,
               help='Print detailed information to console.')
