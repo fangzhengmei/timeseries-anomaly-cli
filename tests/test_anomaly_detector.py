@@ -236,3 +236,78 @@ class TestSlidingWindowZScoreDetector:
         
         detector2 = SlidingWindowZScoreDetector(window_size=5, min_periods=5)
         assert detector2.min_periods == 5
+    
+    def test_detect_window_size_larger_than_data_warns(self):
+        """Test that window_size > data_length emits a warning."""
+        data = pd.Series([10.0, 11.0, 12.0, 10.0, 11.0])
+        
+        detector = SlidingWindowZScoreDetector(window_size=10, threshold=3.0)
+        
+        with pytest.warns(UserWarning, match="Window size.*is larger than data length"):
+            detector.detect(data)
+    
+    def test_detect_no_valid_z_scores_warns(self):
+        """Test that no valid Z-scores emits a warning."""
+        data = pd.Series([10.0, 11.0, 12.0, 10.0, 11.0])
+        
+        detector = SlidingWindowZScoreDetector(
+            window_size=10, 
+            threshold=3.0,
+            min_periods=10
+        )
+        
+        with pytest.warns(UserWarning, match="No valid Z-scores could be calculated"):
+            detector.detect(data)
+    
+    def test_detect_smaller_min_periods_no_warning(self):
+        """Test that smaller min_periods allows Z-score calculation without 'no valid Z-scores' warning."""
+        data = pd.Series([10.0, 11.0, 12.0, 10.0, 11.0])
+        
+        detector = SlidingWindowZScoreDetector(
+            window_size=10, 
+            threshold=3.0,
+            min_periods=3
+        )
+        
+        import warnings
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            result = detector.detect(data)
+            
+            window_warning = any(
+                "Window size" in str(warning.message) 
+                for warning in w
+            )
+            no_zscore_warning = any(
+                "No valid Z-scores" in str(warning.message) 
+                for warning in w
+            )
+            
+            assert window_warning
+            assert not no_zscore_warning
+            
+            valid_z_scores = result['z_score'].notna().sum()
+            assert valid_z_scores > 0
+    
+    def test_detect_normal_window_size_no_warning(self):
+        """Test that normal window_size does not emit warnings."""
+        data = pd.Series([10.0, 11.0, 12.0, 10.0, 11.0, 10.5, 11.5, 10.0, 11.0, 10.5])
+        
+        detector = SlidingWindowZScoreDetector(window_size=3, threshold=3.0)
+        
+        import warnings
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            detector.detect(data)
+            
+            window_warning = any(
+                "Window size" in str(warning.message) 
+                for warning in w
+            )
+            no_zscore_warning = any(
+                "No valid Z-scores" in str(warning.message) 
+                for warning in w
+            )
+            
+            assert not window_warning
+            assert not no_zscore_warning

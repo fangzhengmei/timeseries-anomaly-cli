@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import warnings
 from typing import Optional, Dict
 
 
@@ -56,12 +57,26 @@ class SlidingWindowZScoreDetector:
             - z_score: Calculated Z-score
             - window_mean: Mean of the sliding window
             - window_std: Standard deviation of the sliding window
+        
+        Warnings:
+            UserWarning: If window_size is larger than data length, or no valid
+                       Z-scores can be calculated (which means no anomalies can
+                       be detected).
         """
         if not isinstance(data, pd.Series):
             raise ValueError("Input must be a pandas Series")
         
         if data.empty:
             raise ValueError("Input data is empty")
+        
+        data_length = len(data)
+        if self.window_size > data_length:
+            warnings.warn(
+                f"Window size ({self.window_size}) is larger than data length ({data_length}). "
+                f"This may result in no valid Z-scores being calculated. "
+                f"Consider reducing the window size or providing more data.",
+                UserWarning
+            )
         
         data = data.copy()
         
@@ -87,6 +102,16 @@ class SlidingWindowZScoreDetector:
             'window_mean': window_mean,
             'window_std': window_std
         }, index=data.index)
+        
+        valid_z_scores = z_score.notna().sum()
+        if valid_z_scores == 0:
+            warnings.warn(
+                f"No valid Z-scores could be calculated. "
+                f"This means no anomalies can be detected. "
+                f"Current window_size={self.window_size}, min_periods={self.min_periods}. "
+                f"Consider reducing window_size or min_periods.",
+                UserWarning
+            )
         
         return result
     
