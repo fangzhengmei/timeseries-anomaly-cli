@@ -1,0 +1,25 @@
+[project]
+name = "timeseries-anomaly-cli"
+version = "0.1.0"
+description = "A CLI tool for time series anomaly detection using sliding window Z-score"
+requires-python = ">=3.8"
+dependencies = [
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "click>=8.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[project.scripts]
+ts-anomaly = "timeseries_anomaly_cli.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
