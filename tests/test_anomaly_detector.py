@@ -182,6 +182,13 @@ class TestSlidingWindowZScoreDetector:
         assert 'is_anomaly' in result.columns
         assert 'z_score' in result.columns
         
+        nan_indices = result['value'].isna()
+        assert nan_indices.sum() == 2
+        
+        for idx in nan_indices[nan_indices].index:
+            assert pd.isna(result.loc[idx, 'z_score'])
+            assert result.loc[idx, 'is_anomaly'] == False
+        
         valid_indices = result['value'].notna()
         if valid_indices.any():
             valid_results = result[valid_indices]
@@ -197,3 +204,35 @@ class TestSlidingWindowZScoreDetector:
         
         assert 'is_anomaly' in result.columns
         assert not result.empty
+        
+        nan_idx = 10
+        assert pd.isna(result.loc[nan_idx, 'value'])
+        assert pd.isna(result.loc[nan_idx, 'z_score'])
+        assert result.loc[nan_idx, 'is_anomaly'] == False
+    
+    def test_init_invalid_min_periods(self):
+        """Test initialization with invalid min_periods raises error."""
+        with pytest.raises(ValueError, match="min_periods must be at least 1 when specified"):
+            SlidingWindowZScoreDetector(window_size=5, min_periods=0)
+        
+        with pytest.raises(ValueError, match="min_periods must be at least 1 when specified"):
+            SlidingWindowZScoreDetector(window_size=5, min_periods=-5)
+        
+        with pytest.raises(ValueError, match="min_periods must be at least 1 when specified"):
+            SlidingWindowZScoreDetector(window_size=5, threshold=2.0, min_periods=-1)
+    
+    def test_init_valid_min_periods_none(self):
+        """Test that min_periods=None is valid (defaults to window_size)."""
+        detector = SlidingWindowZScoreDetector(window_size=10, min_periods=None)
+        assert detector.min_periods == 10
+        
+        detector2 = SlidingWindowZScoreDetector(window_size=10)
+        assert detector2.min_periods == 10
+    
+    def test_init_valid_min_periods_positive(self):
+        """Test that positive min_periods is valid."""
+        detector = SlidingWindowZScoreDetector(window_size=10, min_periods=3)
+        assert detector.min_periods == 3
+        
+        detector2 = SlidingWindowZScoreDetector(window_size=5, min_periods=5)
+        assert detector2.min_periods == 5

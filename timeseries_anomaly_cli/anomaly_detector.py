@@ -34,6 +34,8 @@ class SlidingWindowZScoreDetector:
             raise ValueError("Window size must be at least 1")
         if threshold <= 0:
             raise ValueError("Threshold must be positive")
+        if min_periods is not None and min_periods < 1:
+            raise ValueError("min_periods must be at least 1 when specified")
         
         self.window_size = window_size
         self.threshold = threshold
